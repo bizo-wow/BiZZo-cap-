@@ -1,0 +1,20 @@
+name: ipa
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - run: unzip -o '*.zip'
+      - run: |
+          brew install xcodegen
+          cd Montage
+          xcodegen
+          xcodebuild -project Montage.xcodeproj -scheme Montage -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Montage.app Payload/
+          zip -r ../Montage-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ipa
+          path: Montage-unsigned.ipa
